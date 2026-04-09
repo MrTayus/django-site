@@ -1,0 +1,45 @@
+{% extends "blog/base.html" %}
+{% load blog_tags %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+    <article class="detail-article">
+        <p class="date">Опубликовано {{ post.publish|date:"d.m.Y H:i" }} автором {{ post.author }}</p>
+        <h1>{{ post.title }}</h1>
+        <div class="tag-row">
+            {% for tag in post.tags.all %}
+                <a class="tag-pill" href="{% url 'blog:post_list_by_tag' tag.slug %}">{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+        <div class="detail-body">{{ post.body|markdown }}</div>
+    </article>
+
+    <p class="action-row">
+        <a class="button-link" href="{% url 'blog:post_share' post.id %}">Поделиться этим постом</a>
+    </p>
+
+    {% with comments.count as total_comments %}
+        <h2>{{ total_comments }} комментариев</h2>
+    {% endwith %}
+
+    {% for comment in comments %}
+        <div class="comment">
+            <p class="info">Комментарий {{ forloop.counter }} от {{ comment.name }} · {{ comment.created|date:"d.m.Y H:i" }}</p>
+            {{ comment.body|linebreaks }}
+        </div>
+    {% empty %}
+        <p>Пока нет комментариев.</p>
+    {% endfor %}
+
+    {% include "blog/post/includes/comment_form.html" %}
+
+    <section class="related-section">
+        <h2>Похожие посты</h2>
+        {% for similar_post in similar_posts %}
+            <p><a href="{{ similar_post.get_absolute_url }}">{{ similar_post.title }}</a></p>
+        {% empty %}
+            <p>Пока нет похожих постов.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

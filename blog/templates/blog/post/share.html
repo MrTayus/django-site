@@ -1,0 +1,24 @@
+{% extends "blog/base.html" %}
+
+{% block title %}Поделиться постом{% endblock %}
+
+{% block content %}
+    {% if sent %}
+        <div class="hero-panel compact">
+            <span class="eyebrow">Готово</span>
+            <h1>Письмо успешно отправлено</h1>
+            <p>"{{ post.title }}" был успешно отправлен на {{ form.cleaned_data.to }}.</p>
+        </div>
+    {% else %}
+        <div class="hero-panel compact">
+            <span class="eyebrow">Поделиться</span>
+            <h1>Отправить "{{ post.title }}" по email</h1>
+            <p>В учебном режиме письмо выводится в консоль Django, что удобно для демонстрации преподавателю.</p>
+        </div>
+        <form method="post">
+            {{ form.as_p }}
+            {% csrf_token %}
+            <input type="submit" value="Отправить">
+        </form>
+    {% endif %}
+{% endblock %}

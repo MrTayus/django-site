@@ -1,0 +1,34 @@
+{% extends "blog/base.html" %}
+{% load blog_tags %}
+
+{% block title %}{% if tag %}Посты с тегом {{ tag.name }}{% else %}Мой блог{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="hero-panel">
+        <span class="eyebrow">Блог</span>
+        <h1>{% if tag %}Посты с тегом "{{ tag.name }}"{% else %}Статьи и заметки{% endif %}</h1>
+        <p>Список публикаций с пагинацией, тегами и переходом к полной статье.</p>
+    </div>
+
+    <div class="post-grid">
+        {% for post in posts %}
+            <article class="post-card">
+                <p class="date">Опубликовано {{ post.publish|date:"d.m.Y H:i" }} автором {{ post.author }}</p>
+                <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+                <div class="tag-row">
+                    {% for tag in post.tags.all %}
+                        <a class="tag-pill" href="{% url 'blog:post_list_by_tag' tag.slug %}">{{ tag.name }}</a>
+                    {% empty %}
+                        <span class="tag-pill muted">Без тегов</span>
+                    {% endfor %}
+                </div>
+                <div class="excerpt">{{ post.body|markdown|truncatewords_html:30 }}</div>
+                <a class="read-more" href="{{ post.get_absolute_url }}">Читать полностью</a>
+            </article>
+        {% empty %}
+            <p>Нет опубликованных постов.</p>
+        {% endfor %}
+    </div>
+
+    {% include "blog/pagination.html" with page=posts %}
+{% endblock %}
