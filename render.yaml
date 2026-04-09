@@ -4,8 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: "./build.sh"
-    preDeployCommand: "python manage.py migrate && python manage.py seed_blog"
-    startCommand: "gunicorn mysite.wsgi:application"
+    startCommand: "python manage.py migrate && python manage.py seed_blog && gunicorn mysite.wsgi:application"
     envVars:
       - key: DEBUG
         value: "False"
@@ -17,7 +16,6 @@ services:
         fromDatabase:
           name: mysite4-db
           property: connectionString
-
 databases:
   - name: mysite4-db
     databaseName: mysite4_db
